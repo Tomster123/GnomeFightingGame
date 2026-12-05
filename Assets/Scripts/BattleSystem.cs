@@ -10,7 +10,7 @@ public class BattleSystem : MonoBehaviour
 
     [Header("Setup")]
     [SerializeField] private BattleSpawner spawner;
-    [SerializeField] private CreatureData playerData;
+    [SerializeField] private List<CreatureData> playerPartyData = new List<CreatureData>();
     [SerializeField] private CreatureData enemyData;
 
     [Header("UI")]
@@ -21,6 +21,9 @@ public class BattleSystem : MonoBehaviour
     [SerializeField] private TMP_Text logText;
     [SerializeField] private Transform moveButtonContainer;
     [SerializeField] private Button moveButtonPrefab;
+    [SerializeField] private GameObject bagPanel;
+    [SerializeField] private Transform bagSlotContainer;
+    [SerializeField] private Button bagSlotButtonPrefab;
 
     private BattleState state = BattleState.Start;
     private BattleCreature player;
@@ -28,22 +31,56 @@ public class BattleSystem : MonoBehaviour
     private BattleCreature enemy;
     private FighterView enemyView;
 
+
+    
+    private readonly List<BattleCreature> party = new List<BattleCreature>();
     private readonly List<Button> spawnedMoveButtons = new List<Button>();
+    private readonly List<Button> spawnedBagButtons = new List<Button>();
+    private BattleCreature ActivePlayer => party[activeIndex];
+
+    private int activeIndex = 0;
+    private bool isForcedSwitch = false;
 
     private void Start()
     {
+        if (bagPanel != null)
+        {
+            bagPanel.SetActive(false);
+        }
         StartCoroutine(SetupBattle());
+    }
+
+    private void InitParty()
+    {
+        party.Clear();
+        foreach(var data in playerPartyData)
+        {
+            if (data != null)
+                party.Add(new BattleCreature(data)); 
+        }
+
+        activeIndex = 0;
     }
 
     private IEnumerator SetupBattle()
     {
         state = BattleState.Busy;
-        (player, playerView, enemy, enemyView) = spawner.SpawnFighters(playerData, enemyData);
+        InitParty();
 
-        playerNameText.text = player.Data.creatureName;
+        if(party.Count == 0)
+        {
+            logText.text = "No creatures in player party!";
+            yield break;
+        }
+
+        CreatureData leadData = ActivePlayer.Data;
+        (player, playerView, enemy, enemyView) = spawner.SpawnFighters(leadData, enemyData);
+
+        player = ActivePlayer;
+        playerView.Bind(player);
+
+        RefreshPlayerHUD();
         enemyNameText.text = enemy.Data.creatureName;
-
-        playerHpSlider.maxValue = player.Data.maxHP;
         enemyHpSlider.maxValue = enemy.Data.maxHP;
         RefreshHPBars();
 
@@ -53,6 +90,13 @@ public class BattleSystem : MonoBehaviour
         yield return new WaitForSeconds(1.2f);
 
         BeginPlayerTurn();
+    }
+
+    private void RefreshPlayerHUD()
+    {
+        playerNameText.text = player.Data.creatureName;
+        playerHpSlider.maxValue = player.Data.maxHP;
+        playerHpSlider.value = player.CurrentHP;
     }
 
     private void BuildMoveButtons()
@@ -77,8 +121,155 @@ public class BattleSystem : MonoBehaviour
     private void BeginPlayerTurn()
     {
         state = BattleState.PlayerTurn;
+        isForcedSwitch = false;
         SetMoveButtonsInteractable(true);
         logText.text = $"Choose a move for {player.Data.creatureName}!";
+    }
+
+    public void OpenBag()
+    {
+        OpenBagInternal(false);
+    }
+
+    private void OpenBagInternal(bool forced)
+    {
+        if (!forced && state != BattleState.PlayerTurn) return;
+        if (bagPanel == null) return;
+
+        isForcedSwitch = forced;
+        SetMoveButtonsInteractable(false);
+        bagPanel.SetActive(true);
+        RebuildBagSlots();
+        logText.text = forced
+            ? $"{player.Data.creatureName} fainted! Choose another creature."
+            : "Choose a creature to switch in";
+    }
+
+    public void CloseBag()
+    {
+        if (isForcedSwitch) return;
+        if (bagPanel != null);
+        bagPanel.SetActive(false);
+
+        if(state == BattleState.PlayerTurn)
+            BeginPlayerTurn();
+    }
+
+    private void RebuildBagSlots()
+    {
+        foreach (var btn in spawnedBagButtons)
+            Destroy(btn.gameObject);
+        spawnedBagButtons.Clear();
+
+        if (bagSlotContainer == null || bagSlotButtonPrefab == null) return;
+
+        for(int i = 0; i < party.Count; i++)
+        {
+            int index = i;
+            BattleCreature member = party[i];
+
+            Button slotBtn = Instantiate(bagSlotButtonPrefab, bagSlotContainer);
+            var label = slotBtn.GetComponentInChildren<TMP_Text>();
+            if (label != null)
+            {
+                string status = member.IsFainted ? " [Fainted]" : (index == activeIndex ? " [Active]" : "");
+                label.text = $"{member.Data.creatureName} ({member.CurrentHP}/{member.Data.maxHP}){status}";
+            }
+
+            bool canSwitch = !member.IsFainted && index != activeIndex;
+            slotBtn.interactable = canSwitch;
+
+            slotBtn.onClick.AddListener(() => OnSelectPartyMember(index));
+            spawnedBagButtons.Add(slotBtn);
+        }
+    }
+
+    private void OnSelectPartyMember(int newIndex)
+    {
+        if(newIndex < 0 || newIndex >= party.Count) return;
+        if (newIndex == activeIndex || party[newIndex].IsFainted) return;
+
+        if(bagPanel != null)
+            bagPanel.SetActive(false);
+
+        StartCoroutine(PerformSwitch(newIndex, isForcedSwitch));
+        
+    }
+
+    private IEnumerator PerformSwitch(int newIndex, bool wasForced)
+    {
+        state = BattleState.Busy;
+
+        if(!wasForced && !player.IsFainted)
+        {
+            logText.text = $"Come back, {player.Data.creatureName}!";
+            yield return new WaitForSeconds(0.8f);
+        }
+
+        activeIndex = newIndex;
+        player = ActivePlayer;
+
+        playerView.Bind(player);
+        RefreshPlayerHUD();
+        RefreshHPBars();
+        BuildMoveButtons();
+
+        logText.text = $"Go, {player.Data.creatureName}!";
+        yield return new WaitForSeconds(1f);
+
+        if (wasForced)
+        {
+            isForcedSwitch = false;
+            BeginPlayerTurn();
+        }
+        else
+        {
+            MoveData enemyMove = ChooseEnemyMove();
+            yield return ExecuteAction(enemy, enemyView, player, playerView, enemyMove);
+
+            if (enemy.IsFainted)
+            {
+                enemyView.PlayFaint();
+                state = BattleState.Won;
+                logText.text = $"{enemy.Data.creatureName} fainted! You Win!";
+                yield break;
+            }
+            if (player.IsFainted)
+            {
+                yield return HandlePlayerFainted();
+                yield break;
+            }
+
+            BeginPlayerTurn();
+        }
+
+    }
+
+    private bool HasHealthyTeammate()
+    {
+        foreach(var member in party)
+        {
+            if (!member.IsFainted)
+                return true;
+
+        }
+        return false;
+    }
+
+    private IEnumerator HandlePlayerFainted()
+    {
+        playerView.PlayFaint();
+        yield return new WaitForSeconds(0.8f);
+
+        if (HasHealthyTeammate())
+        {
+            OpenBagInternal(true);
+        }
+        else
+        {
+            state = BattleState.Lost;
+            logText.text = "All your creatures fainted! You Lost!";
+        }
     }
 
     private void OnPlayerSelectMove(MoveData playerMove)
@@ -126,9 +317,7 @@ public class BattleSystem : MonoBehaviour
 
         if (player.IsFainted)
         {
-            playerView.PlayFaint();
-            state = BattleState.Lost;
-            logText.text = $"{player.Data.creatureName} fainted! You lost!";
+            yield return HandlePlayerFainted();
             yield break;
         }
 
@@ -163,7 +352,6 @@ public class BattleSystem : MonoBehaviour
         attackerView.PlayAttack();
         yield return new WaitForSeconds(0.5f);
 
-        // Accuracy roll
         if (Random.Range(1, 101) > move.accuracy)
         {
             logText.text = $"{attacker.Data.creatureName}'s attack missed!";
@@ -171,7 +359,6 @@ public class BattleSystem : MonoBehaviour
             yield break;
         }
 
-        // Damage calculation (simple starter formula)
         if (move.power > 0)
         {
             int rawDamage = Mathf.RoundToInt(
@@ -199,4 +386,6 @@ public class BattleSystem : MonoBehaviour
         foreach (var btn in spawnedMoveButtons)
             btn.interactable = interactable;
     }
+
+
 }
