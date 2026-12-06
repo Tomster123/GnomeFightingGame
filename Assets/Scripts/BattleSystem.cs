@@ -77,7 +77,7 @@ public class BattleSystem : MonoBehaviour
         (player, playerView, enemy, enemyView) = spawner.SpawnFighters(leadData, enemyData);
 
         player = ActivePlayer;
-        playerView.Bind(player);
+        playerView.Bind(player, false);
 
         RefreshPlayerHUD();
         enemyNameText.text = enemy.Data.creatureName;
@@ -163,12 +163,24 @@ public class BattleSystem : MonoBehaviour
 
         if (bagSlotContainer == null || bagSlotButtonPrefab == null) return;
 
-        for(int i = 0; i < party.Count; i++)
+        for (int i = 0; i < party.Count; i++)
         {
             int index = i;
             BattleCreature member = party[i];
 
             Button slotBtn = Instantiate(bagSlotButtonPrefab, bagSlotContainer);
+
+            // Find the preview Image child on the slot button
+            Image previewIcon = slotBtn.transform.Find("Sprite")?.GetComponent<Image>();
+            if (previewIcon != null && member.Data != null)
+            {
+                previewIcon.sprite = member.Data.battleSprite;
+                previewIcon.enabled = member.Data.battleSprite != null;
+                previewIcon.color = member.IsFainted
+                    ? new Color(0.5f, 0.5f, 0.5f, 0.6f)
+                    : Color.white;
+            }
+
             var label = slotBtn.GetComponentInChildren<TMP_Text>();
             if (label != null)
             {
@@ -209,7 +221,7 @@ public class BattleSystem : MonoBehaviour
         activeIndex = newIndex;
         player = ActivePlayer;
 
-        playerView.Bind(player);
+        playerView.Bind(player, false);
         RefreshPlayerHUD();
         RefreshHPBars();
         BuildMoveButtons();

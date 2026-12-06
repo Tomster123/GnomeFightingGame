@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e100366ef66e364f9d39a9e90d7f858, type: 3}
+  m_Name: ArcherGnome
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureData
+  creatureName: Decidueye
+  maxHP: 100
+  attack: 50
+  defense: 50
+  speed: 50
+  battleSprite: {fileID: 21300000, guid: 036d3b72b51b69d49a5c03a397fc2f49, type: 3}
+  animatorController: {fileID: 0}
+  spriteOffset: {x: 0, y: 0}
+  spriteScale: {x: 1, y: 1, z: 1}
+  flipXByDefault: 1
+  moves:
+  - {fileID: 11400000, guid: 31b1865ccbbdca447833774dcf1b3ee7, type: 2}
+  - {fileID: 11400000, guid: c0d3c418f5b84684fb0cb9f2b508fcc9, type: 2}

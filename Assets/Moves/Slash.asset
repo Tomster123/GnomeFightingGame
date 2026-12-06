@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f5ebf19791c29c44ac5d29887331bd9, type: 3}
-  m_Name: Slash
+  m_Name: slash
   m_EditorClassIdentifier: Assembly-CSharp::MoveData
   moveName: Slash
   power: 40

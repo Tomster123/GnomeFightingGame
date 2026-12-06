@@ -10,19 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2e100366ef66e364f9d39a9e90d7f858, type: 3}
-  m_Name: PlayerTest
+  m_Name: MageGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
-  creatureName: Ivysaur
+  creatureName: Charizard
   maxHP: 100
   attack: 50
   defense: 50
   speed: 50
-  battleSprite: {fileID: 3870445258083137740, guid: aaa9488ebcc937e4ca0446dfe6668195, type: 3}
+  battleSprite: {fileID: 21300000, guid: ea4ba121c6a279a44973616fb8ceea6c, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
-  spriteScale: {x: 0.35, y: 0.35, z: 1}
-  flipXByDefault: 0
+  spriteScale: {x: 1, y: 1, z: 1}
+  flipXByDefault: 1
   moves:
+  - {fileID: 11400000, guid: 7a949ba8daef4964287d897bb27d98ca, type: 2}
   - {fileID: 11400000, guid: b20163449abb3a443af03386cdc0c72f, type: 2}
-  - {fileID: 11400000, guid: d28a7fe978008fe4eba9c08bd9dfeae3, type: 2}
-  - {fileID: 11400000, guid: d28a7fe978008fe4eba9c08bd9dfeae3, type: 2}
