@@ -64,10 +64,16 @@ public class BattleSystem : MonoBehaviour
 
     private IEnumerator SetupBattle()
     {
-        state = BattleState.Busy;
+        // Load from GameManager instead of hardcoded inspector values
+        if (GameManager.instance != null)
+        {
+            playerPartyData = GameManager.instance.PlayerParty;
+            enemyData = GameManager.instance.SelectedLevel.enemyCreature;
+        }
+
         InitParty();
 
-        if(party.Count == 0)
+        if (party.Count == 0)
         {
             logText.text = "No creatures in player party!";
             yield break;
@@ -86,7 +92,7 @@ public class BattleSystem : MonoBehaviour
 
         BuildMoveButtons();
 
-        logText.text = $"A wild {enemy.Data.creatureName} appeared!";
+        logText.text = $"Level {GameManager.instance?.SelectedLevel?.levelNumber ?? 1}: A wild {enemy.Data.creatureName} appeared!";
         yield return new WaitForSeconds(1.2f);
 
         BeginPlayerTurn();
@@ -323,7 +329,29 @@ public class BattleSystem : MonoBehaviour
         {
             enemyView.PlayFaint();
             state = BattleState.Won;
-            logText.text = $"{enemy.Data.creatureName} fainted! You win!";
+            if (GameManager.instance != null && GameManager.instance.SelectedLevel != null)
+            {
+                LevelData lvl = GameManager.instance.SelectedLevel;
+                if (lvl.unlocksNewCreature && !GameManager.instance.PlayerParty.Contains(lvl.rewardCreature))
+                {
+                    logText.text = $"{enemy.Data.creatureName} fainted! You won!\nNew ally unlocked: {lvl.rewardCreature.creatureName}!";
+                }
+                else
+                {
+                    logText.text = $"{enemy.Data.creatureName} fainted! You won!";
+                }
+            }
+            else
+            {
+                logText.text = $"{enemy.Data.creatureName} fainted! You win!";
+            }
+
+            yield return new WaitForSeconds(2.5f);
+
+            // Return to Level Select scene
+            if (GameManager.instance != null)
+                GameManager.instance.CompleteCurrentLevel();
+
             yield break;
         }
 
