@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e100366ef66e364f9d39a9e90d7f858, type: 3}
   m_Name: MageGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
-  creatureName: Charizard
-  maxHP: 100
-  attack: 50
-  defense: 50
-  speed: 50
-  battleSprite: {fileID: 21300000, guid: ea4ba121c6a279a44973616fb8ceea6c, type: 3}
+  creatureName: Beam
+  maxHP: 50
+  attack: 70
+  defense: 15
+  speed: 60
+  battleSprite: {fileID: 21300000, guid: 8db4af29c625049449ef78d02678fafc, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
   spriteScale: {x: 1, y: 1, z: 1}

@@ -1,8 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
+using UnityEngine.AdaptivePerformance.Provider;
+using UnityEngine.UI;
 
 public class BattleSystem : MonoBehaviour
 {
@@ -377,9 +378,9 @@ public class BattleSystem : MonoBehaviour
     }
 
     private IEnumerator ExecuteAction(
-        BattleCreature attacker, FighterView attackerView,
-        BattleCreature defender, FighterView defenderView,
-        MoveData move)
+    BattleCreature attacker, FighterView attackerView,
+    BattleCreature defender, FighterView defenderView,
+    MoveData move)
     {
         if (move == null)
         {
@@ -392,27 +393,66 @@ public class BattleSystem : MonoBehaviour
         attackerView.PlayAttack();
         yield return new WaitForSeconds(0.5f);
 
-        if (Random.Range(1, 101) > move.accuracy)
-        {
-            logText.text = $"{attacker.Data.creatureName}'s attack missed!";
-            yield return new WaitForSeconds(1f);
-            yield break;
-        }
-
+        // 1. Damaging Moves (with Aim Sights bonusAccuracy)
         if (move.power > 0)
         {
-            int rawDamage = Mathf.RoundToInt(
-                ((2f * attacker.Data.attack / Mathf.Max(1, defender.Data.defense)) * (move.power / 20f)) + 2f
-            );
-            int damage = Mathf.Max(1, rawDamage);
+            float hitChance = Mathf.Clamp(move.accuracy + attacker.bonusAccuracy, 5f, 100f);
+            if (Random.Range(0f, 100f) > hitChance)
+            {
+                logText.text = $"{attacker.Data.creatureName}'s attack missed!";
+                yield return new WaitForSeconds(1f);
+                yield break;
+            }
 
-            defender.TakeDamage(damage);
-            defenderView.PlayHurt();
+            int finalDamage = CalculateDamage(attacker, defender, move);
+            defender.TakeDamage(finalDamage);
             RefreshHPBars();
 
-            logText.text = $"{defender.Data.creatureName} took {damage} damage!";
+            logText.text = $"{attacker.Data.creatureName} used {move.moveName}! Dealt {finalDamage} damage!";
             yield return new WaitForSeconds(1f);
         }
+
+        // 2. Healing Moves (e.g., Healing Nova = 20%)
+        if (move.healPercent > 0f)
+        {
+            int healAmount = Mathf.Max(1, Mathf.RoundToInt(attacker.Data.maxHP * move.healPercent));
+            attacker.Heal(healAmount);
+            RefreshHPBars();
+
+            logText.text = $"{attacker.Data.creatureName} restored {healAmount} HP!";
+            yield return new WaitForSeconds(1f);
+        }
+
+        // 3. Stat Buff Moves (Aim Sights, Pierce, War Cry)
+        switch (move.buffType)
+        {
+            case StatBuffType.Attack:
+                attacker.attackMultiplier += move.buffAmount;
+                logText.text = $"{attacker.Data.creatureName}'s Attack rose!";
+                yield return new WaitForSeconds(1f);
+                break;
+
+            case StatBuffType.Defense:
+                attacker.defenseMultiplier += move.buffAmount;
+                logText.text = $"{attacker.Data.creatureName}'s Defense rose!";
+                yield return new WaitForSeconds(1f);
+                break;
+
+            case StatBuffType.Accuracy:
+                attacker.bonusAccuracy += move.buffAmount;
+                logText.text = $"{attacker.Data.creatureName}'s Accuracy rose!";
+                yield return new WaitForSeconds(1f);
+                break;
+        }
+    }
+
+    private int CalculateDamage(BattleCreature attacker, BattleCreature defender, MoveData move)
+    {
+        float rawDamage = move.power * (attacker.Data.attack * attacker.attackMultiplier)
+                          / Mathf.Max(1f, defender.Data.defense * defender.defenseMultiplier);
+
+        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(rawDamage));
+        return finalDamage;
     }
 
     private void RefreshHPBars()

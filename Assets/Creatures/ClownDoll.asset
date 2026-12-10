@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: ClownDoll
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Smiley
-  maxHP: 100
-  attack: 50
-  defense: 50
-  speed: 50
-  battleSprite: {fileID: 0}
+  maxHP: 400
+  attack: 90
+  defense: 60
+  speed: 20
+  battleSprite: {fileID: 21300000, guid: b12010ffafed7cd4cba36eca426e7444, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
   spriteScale: {x: 1, y: 1, z: 1}
   flipXByDefault: 0
-  moves: []
+  moves:
+  - {fileID: 11400000, guid: ff69f2e65d076234f9678089c79a34a4, type: 2}
+  - {fileID: 11400000, guid: a31043ce480407c4aab3deb884179f6c, type: 2}

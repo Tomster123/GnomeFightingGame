@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: pierce
   m_EditorClassIdentifier: Assembly-CSharp::MoveData
   moveName: Pierce
+  description: 
   power: 40
-  accuracy: 100
+  accuracy: 65
   priority: 0
-  healAmount: 0
-  attackStageChange: 0
-  defenseStageChange: 0
+  healPercent: 0
+  buffType: 1
+  buffAmount: 0.3

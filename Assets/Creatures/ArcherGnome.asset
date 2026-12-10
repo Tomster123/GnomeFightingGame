@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e100366ef66e364f9d39a9e90d7f858, type: 3}
   m_Name: ArcherGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
-  creatureName: Decidueye
-  maxHP: 100
-  attack: 50
-  defense: 50
-  speed: 50
-  battleSprite: {fileID: 21300000, guid: 036d3b72b51b69d49a5c03a397fc2f49, type: 3}
+  creatureName: Mark
+  maxHP: 40
+  attack: 80
+  defense: 20
+  speed: 60
+  battleSprite: {fileID: 21300000, guid: b963fe8fd99998d4c87308a0750a0adb, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
   spriteScale: {x: 1, y: 1, z: 1}

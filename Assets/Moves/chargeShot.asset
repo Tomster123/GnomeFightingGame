@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: chargeShot
   m_EditorClassIdentifier: Assembly-CSharp::MoveData
   moveName: Charge Shot
-  power: 40
-  accuracy: 100
-  priority: 0
-  healAmount: 0
-  attackStageChange: 0
-  defenseStageChange: 0
+  description: 
+  power: 100
+  accuracy: 25
+  priority: 10
+  healPercent: 0
+  buffType: 0
+  buffAmount: 0

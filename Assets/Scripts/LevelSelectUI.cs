@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,13 +6,12 @@ using TMPro;
 public class LevelSelectUI : MonoBehaviour
 {
     [Header("Top Bar")]
-    [SerializeField] private TMP_Text progressionText; // e.g. "Progress: 1 / 7 Levels Beat"
-    [SerializeField] private TMP_Text partyCountText;  // e.g. "Party Size: 1 / 4"
+    [SerializeField] private TMP_Text progressionText;
+    [SerializeField] private TMP_Text partyCountText;
     [SerializeField] private Button resetProgressButton;
 
-    [Header("Level Grid")]
-    [SerializeField] private Transform levelButtonsContainer;
-    [SerializeField] private Button levelButtonPrefab;
+    [Header("Map Level Buttons (In Order 1 -> 7)")]
+    [SerializeField] private List<Button> levelButtons = new List<Button>();
 
     [Header("Details Panel")]
     [SerializeField] private GameObject detailsPanel;
@@ -24,89 +22,109 @@ public class LevelSelectUI : MonoBehaviour
     [SerializeField] private TMP_Text rewardText;
     [SerializeField] private Button fightButton;
 
-    private LevelData activeSelectedLevel;
-
     private void Start()
     {
-        if(detailsPanel != null)
+        if (detailsPanel != null)
             detailsPanel.SetActive(false);
+
         if (resetProgressButton != null)
-            resetProgressButton.onClick.AddListener(() => GameManager.instance.ResetProgress());
+        {
+            resetProgressButton.onClick.RemoveAllListeners();
+            resetProgressButton.onClick.AddListener(() =>
+            {
+                if (GameManager.instance != null)
+                    GameManager.instance.ResetProgress();
+            });
+        }
 
         RefreshUI();
     }
 
-    private void RefreshUI()
+    public void RefreshUI()
     {
         if (GameManager.instance == null) return;
 
-        int totalLevels = GameManager.instance.AllLevels.Count;
-        int completedCount = GameManager.instance.HighestUnlockedLevel - 1;
-        progressionText.text = $"Progress: {completedCount} / {totalLevels} Levels Beaten.";
-        partyCountText.text = $"Party: {GameManager.instance.PlayerParty.Count} Creatures";
+        var levels = GameManager.instance.AllLevels;
+        int totalLevels = levels.Count;
+        int completedCount = Mathf.Clamp(GameManager.instance.HighestUnlockedLevel - 1, 0, totalLevels);
 
-        foreach (Transform child in levelButtonsContainer)
+        if (progressionText != null)
+            progressionText.text = $"{completedCount} / {totalLevels}";
+
+        if (partyCountText != null)
+            partyCountText.text = $"Party: {GameManager.instance.PlayerParty.Count} / 4";
+
+        for (int i = 0; i < levelButtons.Count; i++)
         {
-            Destroy(child.gameObject);
-        }
+            Button btn = levelButtons[i];
+            if (btn == null) continue;
 
-        // Build 7 level buttons
-        foreach (LevelData level in GameManager.instance.AllLevels)
-        {
-            Button btn = Instantiate(levelButtonPrefab, levelButtonsContainer);
+            if (i >= levels.Count)
+            {
+                btn.gameObject.SetActive(false);
+                continue;
+            }
 
-            // Text on button (e.g., "Level 1\nTitle")
-            TMP_Text btnText = btn.GetComponentInChildren<TMP_Text>();
-            if (btnText != null)
-                btnText.text = $"Level {level.levelNumber}\n{level.levelTitle}";
+            btn.gameObject.SetActive(true);
+            LevelData level = levels[i];
 
             bool isUnlocked = level.levelNumber <= GameManager.instance.HighestUnlockedLevel;
             btn.interactable = isUnlocked;
 
-            // Visual indicator if locked
             Image img = btn.GetComponent<Image>();
-            if (img != null)
-                img.color = isUnlocked ? Color.white : new Color(0.5f, 0.5f, 0.5f, 0.6f);
+            if (img != null && img.color.a > 0.01f)
+            {
+                img.color = isUnlocked ? Color.white : new Color(0.4f, 0.4f, 0.4f, 0.75f);
+            }
 
             LevelData capturedLevel = level;
+            btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(() => ShowLevelDetails(capturedLevel));
         }
     }
 
     private void ShowLevelDetails(LevelData level)
     {
-        activeSelectedLevel = level;
-        detailsPanel.SetActive(true);
+        if (level == null || GameManager.instance == null) return;
 
-        detailTitleText.text = $"Level {level.levelNumber}: {level.levelTitle}";
-        detailEnemyNameText.text = $"Enemy: {level.enemyCreature.creatureName}";
-        detailDescriptionText.text = level.enemyDescription;
+        if (detailsPanel != null)
+            detailsPanel.SetActive(true);
 
-        if (detailEnemySprite != null)
+        if (detailTitleText != null)
+            detailTitleText.text = $"Level {level.levelNumber}: {level.levelTitle}";
+
+        if (detailEnemyNameText != null && level.enemyCreature != null)
+            detailEnemyNameText.text = $"Enemy: {level.enemyCreature.creatureName}";
+
+        if (detailDescriptionText != null)
+            detailDescriptionText.text = level.enemyDescription;
+
+        if (detailEnemySprite != null && level.enemyCreature != null)
         {
             detailEnemySprite.sprite = level.enemyCreature.battleSprite;
             detailEnemySprite.preserveAspect = true;
         }
 
-        // Show Reward if levels 1, 2, or 3
-        if (level.unlocksNewCreature)
+        if (rewardText != null)
         {
-            bool alreadyOwned = GameManager.instance.PlayerParty.Contains(level.rewardCreature);
-            rewardText.text = alreadyOwned
-                ? $"Reward: Already Obtained ({level.rewardCreature.creatureName})"
-                : $"Completion Reward:\nUnlocks {level.rewardCreature.creatureName}!";
-            rewardText.color = alreadyOwned ? Color.gray : Color.yellow;
-        }
-        else
-        {
-            rewardText.text = "Completion Reward:\nNext Level Unlocked!";
-            rewardText.color = Color.white;
+            if (level.unlocksNewCreature && level.rewardCreature != null)
+            {
+                bool alreadyOwned = GameManager.instance.PlayerParty.Contains(level.rewardCreature);
+                rewardText.text = alreadyOwned
+                    ? $"Reward Claimed: {level.rewardCreature.creatureName}"
+                    : $"Reward: Unlocks {level.rewardCreature.creatureName}!";
+            }
+            else
+            {
+                rewardText.text = "Reward: Next Level Unlocked";
+            }
         }
 
-        fightButton.onClick.RemoveAllListeners();
-        fightButton.onClick.AddListener(() => GameManager.instance.SelectLevelAndLoad(level));
+        if (fightButton != null)
+        {
+            LevelData capturedLevel = level;
+            fightButton.onClick.RemoveAllListeners();
+            fightButton.onClick.AddListener(() => GameManager.instance.SelectLevelAndLoad(capturedLevel));
+        }
     }
 }
-
-
-

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9bb1e343d25ac014a9cf88b13de128bf
+guid: 8db4af29c625049449ef78d02678fafc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1700698094217359140
-    second: scizor_0
+      213: 3934169948510946656
+    second: unnamed 8_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: scizor_0
+      name: unnamed 8_0
       rect:
         serializedVersion: 2
-        x: 27
-        y: 0
-        width: 69
-        height: 88
+        x: 32
+        y: 1
+        width: 64
+        height: 76
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 42f6200f7e71a9710800000000000000
-      internalID: 1700698094217359140
+      spriteID: 065030b59baf89630800000000000000
+      internalID: 3934169948510946656
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      scizor_0: 1700698094217359140
+      unnamed 8_0: 3934169948510946656
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

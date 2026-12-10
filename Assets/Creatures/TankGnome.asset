@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e100366ef66e364f9d39a9e90d7f858, type: 3}
   m_Name: TankGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
-  creatureName: Metagross
-  maxHP: 100
-  attack: 50
-  defense: 50
-  speed: 50
-  battleSprite: {fileID: 21300000, guid: 17e69270e9fe49140bddf478477e997c, type: 3}
+  creatureName: Bundle
+  maxHP: 200
+  attack: 25
+  defense: 100
+  speed: 20
+  battleSprite: {fileID: 21300000, guid: 3d9051827f748ca4594d36b4793614d8, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
   spriteScale: {x: 1, y: 1, z: 1}

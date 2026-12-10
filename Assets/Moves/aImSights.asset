@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: aImSights
   m_EditorClassIdentifier: Assembly-CSharp::MoveData
   moveName: Aim Sights
-  power: 40
+  description: 
+  power: 0
   accuracy: 100
   priority: 0
-  healAmount: 0
-  attackStageChange: 0
-  defenseStageChange: 0
+  healPercent: 0
+  buffType: 3
+  buffAmount: 0.25

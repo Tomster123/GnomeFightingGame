@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e100366ef66e364f9d39a9e90d7f858, type: 3}
   m_Name: WarriorGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
-  creatureName: Scizor
-  maxHP: 100
-  attack: 50
+  creatureName: Gank
+  maxHP: 125
+  attack: 60
   defense: 50
   speed: 50
-  battleSprite: {fileID: 21300000, guid: 9bb1e343d25ac014a9cf88b13de128bf, type: 3}
+  battleSprite: {fileID: 21300000, guid: 87faff727037fc8478774db32c55afa3, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
   spriteScale: {x: 1, y: 1, z: 1}

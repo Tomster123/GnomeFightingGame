@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: PorcelainDoll
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Annie
-  maxHP: 100
-  attack: 50
-  defense: 50
-  speed: 50
-  battleSprite: {fileID: 0}
+  maxHP: 300
+  attack: 75
+  defense: 40
+  speed: 75
+  battleSprite: {fileID: 21300000, guid: edc80ed6f5a28484e843b6a81e0ac0a1, type: 3}
   animatorController: {fileID: 0}
   spriteOffset: {x: 0, y: 0}
   spriteScale: {x: 1, y: 1, z: 1}
   flipXByDefault: 0
-  moves: []
+  moves:
+  - {fileID: 11400000, guid: 31b1865ccbbdca447833774dcf1b3ee7, type: 2}
+  - {fileID: 11400000, guid: c0d3c418f5b84684fb0cb9f2b508fcc9, type: 2}

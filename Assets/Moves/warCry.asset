@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: warCry
   m_EditorClassIdentifier: Assembly-CSharp::MoveData
   moveName: War Cry
+  description: 
   power: 0
   accuracy: 100
   priority: 0
-  healAmount: 0
-  attackStageChange: 0
-  defenseStageChange: 20
+  healPercent: 0
+  buffType: 2
+  buffAmount: 0.25
