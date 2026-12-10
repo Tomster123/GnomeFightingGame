@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WarriorGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Gank
-  maxHP: 125
+  maxHP: 150
   attack: 60
   defense: 50
   speed: 50

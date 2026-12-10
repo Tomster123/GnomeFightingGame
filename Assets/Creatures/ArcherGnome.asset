@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: ArcherGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Mark
-  maxHP: 40
+  maxHP: 90
   attack: 80
-  defense: 20
+  defense: 50
   speed: 60
   battleSprite: {fileID: 21300000, guid: b963fe8fd99998d4c87308a0750a0adb, type: 3}
   animatorController: {fileID: 0}

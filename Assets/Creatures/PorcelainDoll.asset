@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PorcelainDoll
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Annie
-  maxHP: 300
+  maxHP: 400
   attack: 75
   defense: 40
   speed: 75

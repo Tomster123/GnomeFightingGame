@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Ava
   maxHP: 450
-  attack: 60
-  defense: 80
+  attack: 55
+  defense: 75
   speed: 30
   battleSprite: {fileID: 21300000, guid: 4dabc583efb4ca14dac58993b59ca832, type: 3}
   animatorController: {fileID: 0}
@@ -24,4 +24,4 @@ MonoBehaviour:
   flipXByDefault: 0
   moves:
   - {fileID: 11400000, guid: 7a949ba8daef4964287d897bb27d98ca, type: 2}
-  - {fileID: 11400000, guid: b20163449abb3a443af03386cdc0c72f, type: 2}
+  - {fileID: 11400000, guid: 1887728775b46a64d9ec3ad0101e3a66, type: 2}

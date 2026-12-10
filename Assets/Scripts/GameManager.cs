@@ -21,6 +21,8 @@ public class GameManager : MonoBehaviour
     public LevelData SelectedLevel { get; private set; }
     public List<LevelData> AllLevels => allLevels;
 
+    public bool JustWonCampaign { get; private set;  }
+
     private void Awake()
     {
         if(instance != null && instance != this)
@@ -68,19 +70,31 @@ public class GameManager : MonoBehaviour
     {
         if (SelectedLevel == null) return;
 
-        if(SelectedLevel.levelNumber == HighestUnlockedLevel)
+        // Unlock reward creature if applicable
+        if (SelectedLevel.unlocksNewCreature && SelectedLevel.rewardCreature != null)
         {
-            if(SelectedLevel.unlocksNewCreature && !PlayerParty.Contains(SelectedLevel.rewardCreature))
-            {
+            if (!PlayerParty.Contains(SelectedLevel.rewardCreature))
                 PlayerParty.Add(SelectedLevel.rewardCreature);
-            }
+        }
 
-            HighestUnlockedLevel = Mathf.Min(HighestUnlockedLevel + 1, allLevels.Count + 1);
-            PlayerPrefs.SetInt("HighestUnlockedLevel", HighestUnlockedLevel);
-            PlayerPrefs.Save();
+        // Unlock next level
+        if (SelectedLevel.levelNumber >= HighestUnlockedLevel)
+        {
+            HighestUnlockedLevel = SelectedLevel.levelNumber + 1;
+        }
+
+        // Check if this was the final level (Level 7)
+        if (SelectedLevel.levelNumber >= AllLevels.Count)
+        {
+            JustWonCampaign = true;
         }
 
         SceneManager.LoadScene(levelSelectSceneName);
+    }
+
+    public void ClearCampaignWinFlag()
+    {
+        JustWonCampaign = false;
     }
 
     public void ResetProgress()
@@ -88,6 +102,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.DeleteAll();
         InitializeGame();
         SceneManager.LoadScene(levelSelectSceneName);
+        JustWonCampaign = false;
     }
 
 }

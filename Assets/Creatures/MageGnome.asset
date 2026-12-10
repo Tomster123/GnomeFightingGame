@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MageGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Beam
-  maxHP: 50
+  maxHP: 100
   attack: 70
-  defense: 15
+  defense: 40
   speed: 60
   battleSprite: {fileID: 21300000, guid: 8db4af29c625049449ef78d02678fafc, type: 3}
   animatorController: {fileID: 0}

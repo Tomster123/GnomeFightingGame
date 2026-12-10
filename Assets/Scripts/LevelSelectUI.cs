@@ -22,6 +22,11 @@ public class LevelSelectUI : MonoBehaviour
     [SerializeField] private TMP_Text rewardText;
     [SerializeField] private Button fightButton;
 
+    [Header("Campaign Victory Overlay")]
+    [SerializeField] private GameObject campaignWinPanel;
+    [SerializeField] private Button closeWinPanelButton;
+    [SerializeField] private Button playAgainButton;
+
     private void Start()
     {
         if (detailsPanel != null)
@@ -32,6 +37,36 @@ public class LevelSelectUI : MonoBehaviour
             resetProgressButton.onClick.RemoveAllListeners();
             resetProgressButton.onClick.AddListener(() =>
             {
+                if (GameManager.instance != null)
+                    GameManager.instance.ResetProgress();
+            });
+        }
+        if (campaignWinPanel != null)
+        {
+            bool showWin = GameManager.instance != null && GameManager.instance.JustWonCampaign;
+            campaignWinPanel.SetActive(showWin);
+
+            if (showWin)
+                GameManager.instance.ClearCampaignWinFlag();
+        }
+
+        if (closeWinPanelButton != null)
+        {
+            closeWinPanelButton.onClick.RemoveAllListeners();
+            closeWinPanelButton.onClick.AddListener(() =>
+            {
+                if (campaignWinPanel != null)
+                    campaignWinPanel.SetActive(false);
+            });
+        }
+
+        if (playAgainButton != null)
+        {
+            playAgainButton.onClick.RemoveAllListeners();
+            playAgainButton.onClick.AddListener(() =>
+            {
+                if (campaignWinPanel != null)
+                    campaignWinPanel.SetActive(false);
                 if (GameManager.instance != null)
                     GameManager.instance.ResetProgress();
             });

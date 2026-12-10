@@ -19,4 +19,4 @@ MonoBehaviour:
   priority: 0
   healPercent: 0
   buffType: 2
-  buffAmount: 0.25
+  buffAmount: 0.15

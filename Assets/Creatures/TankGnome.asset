@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TankGnome
   m_EditorClassIdentifier: Assembly-CSharp::CreatureData
   creatureName: Bundle
-  maxHP: 200
+  maxHP: 250
   attack: 25
   defense: 100
   speed: 20
